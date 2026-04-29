@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineUz — Kinolar Olami</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b12;
+    --surface: #0f1420;
+    --card: #141928;
+    --border: #1e2540;
+    --accent: #e8b84b;
+    --accent2: #e84b6a;
+    --text: #f0f2f8;
+    --muted: #6b7491;
+    --grad: linear-gradient(135deg, #e8b84b 0%, #e84b6a 100%);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 65px;
+    background: rgba(8,11,18,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Bebas Neue'; font-size: 28px; letter-spacing: 3px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+  .nav-links { display: flex; gap: 30px; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .3s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+  .nav-right { display: flex; gap: 15px; align-items: center; }
+  .search-box { position: relative; }
+  .search-box input {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 15px 8px 38px; border-radius: 25px; font-size: 13px; width: 200px;
+    outline: none; transition: all .3s; font-family: 'DM Sans';
+  }
+  .search-box input:focus { border-color: var(--accent); width: 260px; }
+  .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .btn-login {
+    background: var(--grad); color: #000; font-weight: 600; font-size: 13px;
+    padding: 9px 22px; border-radius: 25px; border: none; cursor: pointer;
+    font-family: 'DM Sans'; transition: opacity .3s; letter-spacing: 0.5px;
+  }
+  .btn-login:hover { opacity: 0.85; }
+
+  /* HERO */
+  .hero {
+    height: 100vh; position: relative; display: flex; align-items: flex-end;
+    padding: 0 60px 80px;
+    background: linear-gradient(to right, rgba(8,11,18,0.97) 40%, rgba(8,11,18,0.3) 100%),
+                url('https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=1600') center/cover no-repeat;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,184,75,0.15); border: 1px solid rgba(232,184,75,0.4);
+    padding: 6px 14px; border-radius: 20px; font-size: 12px;
+    color: var(--accent); font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero-badge span { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero-title { font-family: 'Bebas Neue'; font-size: 90px; line-height: 0.9; letter-spacing: 2px; margin-bottom: 20px; }
+  .hero-title em { font-family: 'Playfair Display'; font-style: italic; color: var(--accent); font-size: 80px; }
+  .hero-meta { display: flex; gap: 20px; align-items: center; margin-bottom: 20px; }
+  .hero-meta span { font-size: 13px; color: var(--muted); }
+  .hero-meta .sep { color: var(--border); }
+  .star { color: var(--accent); }
+  .hero-desc { max-width: 500px; line-height: 1.7; color: #a0a8c0; margin-bottom: 35px; font-size: 15px; }
+  .hero-btns { display: flex; gap: 15px; }
+  .btn-play {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--grad); color: #000; font-weight: 700; font-size: 15px;
+    padding: 14px 32px; border-radius: 35px; border: none; cursor: pointer;
+    font-family: 'DM Sans'; transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 10px 30px rgba(232,184,75,0.3);
+  }
+  .btn-play:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(232,184,75,0.4); }
+  .btn-info {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.08); color: var(--text); font-weight: 500; font-size: 15px;
+    padding: 14px 32px; border-radius: 35px; border: 1px solid var(--border);
+    cursor: pointer; font-family: 'DM Sans'; transition: background .3s;
+    backdrop-filter: blur(10px);
+  }
+  .btn-info:hover { background: rgba(255,255,255,0.14); }
+
+  /* SECTIONS */
+  section { padding: 60px 60px; }
+  .sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+  .sec-title { font-family: 'Bebas Neue'; font-size: 36px; letter-spacing: 2px; }
+  .sec-title span { color: var(--accent); }
+  .see-all { color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; letter-spacing: 0.5px; transition: opacity .3s; }
+  .see-all:hover { opacity: 0.7; }
+
+  /* MOVIE GRID */
+  .movies-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .movie-card {
+    background: var(--card); border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--border); cursor: pointer;
+    transition: transform .3s, box-shadow .3s, border-color .3s;
+    position: relative; group: true;
+  }
+  .movie-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); border-color: rgba(232,184,75,0.3); }
+  .movie-thumb { position: relative; aspect-ratio: 2/3; overflow: hidden; }
+  .movie-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .movie-card:hover .movie-thumb img { transform: scale(1.05); }
+  .movie-overlay {
+    position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,11,18,0.95) 0%, transparent 50%);
+    display: flex; align-items: flex-end; padding: 15px;
+    opacity: 0; transition: opacity .3s;
+  }
+  .movie-card:hover .movie-overlay { opacity: 1; }
+  .play-btn-sm {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin: 0 auto;
+    transition: transform .2s;
+  }
+  .play-btn-sm:hover { transform: scale(1.1); }
+  .movie-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--accent2); color: #fff; font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 5px; letter-spacing: 0.5px;
+  }
+  .movie-badge.hd { background: var(--accent); color: #000; }
+  .quality-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(0,0,0,0.7); color: var(--accent); font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 5px; border: 1px solid rgba(232,184,75,0.3);
+  }
+  .movie-info { padding: 14px; }
+  .movie-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .movie-meta-sm { display: flex; justify-content: space-between; align-items: center; }
+  .movie-meta-sm span { font-size: 12px; color: var(--muted); }
+  .rating-sm { display: flex; align-items: center; gap: 4px; color: var(--accent) !important; font-weight: 600 !important; font-size: 12px !important; }
+
+  /* CATEGORIES */
+  .categories-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .cat-pill {
+    padding: 10px 22px; border-radius: 25px; background: var(--card);
+    border: 1px solid var(--border); color: var(--muted); font-size: 13px;
+    cursor: pointer; transition: all .3s; font-weight: 500;
+  }
+  .cat-pill:hover, .cat-pill.active {
+    background: rgba(232,184,75,0.12); border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* FEATURED ROW */
+  .featured-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .featured-card {
+    border-radius: 16px; overflow: hidden; position: relative; cursor: pointer;
+    aspect-ratio: 16/9; border: 1px solid var(--border);
+    transition: transform .3s, box-shadow .3s;
+  }
+  .featured-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+  .featured-card img { width: 100%; height: 100%; object-fit: cover; }
+  .featured-card-info {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 25px 20px;
+    background: linear-gradient(to top, rgba(8,11,18,0.97) 0%, transparent 100%);
+  }
+  .featured-card-info h3 { font-family: 'Bebas Neue'; font-size: 26px; letter-spacing: 1px; margin-bottom: 6px; }
+  .featured-card-info p { font-size: 12px; color: var(--muted); }
+
+  /* PLAYER MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+    z-index: 1000; display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border-radius: 20px; overflow: hidden;
+    width: 90%; max-width: 1000px; border: 1px solid var(--border);
+    animation: slideUp .3s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .player-area {
+    width: 100%; aspect-ratio: 16/9; background: #000;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .player-area iframe { width: 100%; height: 100%; border: none; }
+  .player-placeholder {
+    display: flex; flex-direction: column; align-items: center; gap: 20px; color: var(--muted);
+  }
+  .player-placeholder .big-play {
+    width: 80px; height: 80px; border-radius: 50%; background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; cursor: pointer; transition: transform .2s;
+  }
+  .player-placeholder .big-play:hover { transform: scale(1.1); }
+  .modal-info { padding: 25px 30px; }
+  .modal-info h2 { font-family: 'Bebas Neue'; font-size: 32px; letter-spacing: 2px; margin-bottom: 10px; }
+  .modal-tags { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+  .tag { padding: 4px 12px; border-radius: 15px; background: var(--card); font-size: 12px; color: var(--muted); border: 1px solid var(--border); }
+  .modal-desc { font-size: 14px; color: #8090b0; line-height: 1.7; }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px; width: 36px; height: 36px;
+    border-radius: 50%; background: rgba(0,0,0,0.6); border: 1px solid var(--border);
+    color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; z-index: 10; transition: background .3s;
+  }
+  .modal-close:hover { background: var(--accent2); }
+  .modal-box { position: relative; }
+
+  /* SEARCH RESULTS */
+  .search-results {
+    position: absolute; top: 55px; right: 0; width: 320px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 15px; display: none; z-index: 200; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .search-results.show { display: block; }
+  .result-item { display: flex; gap: 12px; padding: 10px; border-radius: 10px; cursor: pointer; transition: background .2s; }
+  .result-item:hover { background: var(--card); }
+  .result-thumb { width: 45px; height: 65px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+  .result-info h5 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .result-info span { font-size: 11px; color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 50px 60px 30px; margin-top: 20px;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+  .footer-logo { font-family: 'Bebas Neue'; font-size: 32px; letter-spacing: 3px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 15px; }
+  .footer-desc { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 260px; }
+  .footer-col h5 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 15px; letter-spacing: 1px; text-transform: uppercase; }
+  .footer-col a { display: block; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 10px; transition: color .3s; }
+  .footer-col a:hover { color: var(--accent); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 25px; border-top: 1px solid var(--border); }
+  .footer-bottom p { font-size: 12px; color: var(--muted); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+    background: var(--surface); border: 1px solid var(--accent);
+    padding: 14px 20px; border-radius: 12px; font-size: 14px; font-weight: 500;
+    display: none; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .toast.show { display: flex; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 5px; background: var(--card); border-radius: 30px; padding: 5px; width: fit-content; margin-bottom: 30px; border: 1px solid var(--border); }
+  .tab { padding: 10px 24px; border-radius: 25px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: all .3s; }
+  .tab.active { background: var(--grad); color: #000; font-weight: 700; }
+
+  /* HERO INDICATORS */
+  .hero-indicators { position: absolute; bottom: 85px; right: 60px; display: flex; gap: 8px; }
+  .indicator { width: 8px; height: 8px; border-radius: 50%; background: var(--border); cursor: pointer; transition: all .3s; }
+  .indicator.active { background: var(--accent); width: 24px; border-radius: 4px; }
+
+  /* STATS BANNER */
+  .stats-banner {
+    background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 25px 60px; display: flex; justify-content: space-around; align-items: center;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Bebas Neue'; font-size: 36px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  @media (max-width: 1200px) { .movies-row { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 900px) { .movies-row { grid-template-columns: repeat(3, 1fr); } section { padding: 40px 25px; } nav { padding: 0 20px; } .hero { padding: 0 25px 60px; } .hero-title { font-size: 60px; } }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">CineUz</div>
+  <ul class="nav-links">
+    <li><a href="#" class="active">Bosh sahifa</a></li>
+    <li><a href="#movies">Kinolar</a></li>
+    <li><a href="#series">Seriallar</a></li>
+    <li><a href="#categories">Janrlar</a></li>
+    <li><a href="#new">Yangiliklar</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="search-box">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Kino qidirish..." id="searchInput" oninput="handleSearch(this.value)" onfocus="showResults()" onblur="setTimeout(hideResults,200)">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <button class="btn-login" onclick="showToast('Tez orada!')">Kirish</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div>
+    <div class="hero-badge"><span></span> Bugungi tavsiya</div>
+    <h1 class="hero-title">Dune:<br><em>Part Two</em></h1>
+    <div class="hero-meta">
+      <span class="star">★★★★★</span>
+      <span>8.5 IMDb</span>
+      <span class="sep">|</span>
+      <span>2024</span>
+      <span class="sep">|</span>
+      <span>2s 46d</span>
+      <span class="sep">|</span>
+      <span>4K UHD</span>
+    </div>
+    <p class="hero-desc">Paul Atreides o'zining taqdirini amalga oshirib, Arrakis sahrosi va butun koinotning kelajagini hal qiluvchi buyuk jangga otlanadi.</p>
+    <div class="hero-btns">
+      <button class="btn-play" onclick="openModal('dune')">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        Ko'rish
+      </button>
+      <button class="btn-info" onclick="openModal('dune')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Batafsil
+      </button>
+    </div>
+  </div>
+  <div class="hero-indicators">
+    <div class="indicator active" onclick="switchHero(0)"></div>
+    <div class="indicator" onclick="switchHero(1)"></div>
+    <div class="indicator" onclick="switchHero(2)"></div>
+  </div>
+</div>
+
+<!-- STATS BANNER -->
+<div class="stats-banner">
+  <div class="stat-item"><div class="stat-num">12,000+</div><div class="stat-label">Kinolar</div></div>
+  <div class="stat-item"><div class="stat-num">4K</div><div class="stat-label">Ultra HD</div></div>
+  <div class="stat-item"><div class="stat-num">500K+</div><div class="stat-label">Foydalanuvchi</div></div>
+  <div class="stat-item"><div class="stat-num">99.9%</div><div class="stat-label">Uptime</div></div>
+  <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Janrlar</div></div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="sec-header">
+    <h2 class="sec-title">Janrlar <span>bo'yicha</span></h2>
+  </div>
+  <div class="categories-row">
+    <div class="cat-pill active" onclick="filterCat(this,'all')">Barchasi</div>
+    <div class="cat-pill" onclick="filterCat(this,'action')">🎬 Jangovar</div>
+    <div class="cat-pill" onclick="filterCat(this,'drama')">🎭 Drama</div>
+    <div class="cat-pill" onclick="filterCat(this,'comedy')">😂 Komediya</div>
+    <div class="cat-pill" onclick="filterCat(this,'horror')">👻 Qo'rqinchli</div>
+    <div class="cat-pill" onclick="filterCat(this,'sci-fi')">🚀 Fantastika</div>
+    <div class="cat-pill" onclick="filterCat(this,'romance')">💕 Sevgi</div>
+    <div class="cat-pill" onclick="filterCat(this,'thriller')">🕵️ Triller</div>
+    <div class="cat-pill" onclick="filterCat(this,'animation')">✨ Multfilm</div>
+    <div class="cat-pill" onclick="filterCat(this,'documentary')">📽 Hujjatli</div>
+    <div class="cat-pill" onclick="filterCat(this,'uzbek')">🇺🇿 O'zbek</div>
+  </div>
+</section>
+
+<!-- TABS -->
+<section id="movies">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'popular')">🔥 Mashhur</div>
+    <div class="tab" onclick="switchTab(this,'new')">🆕 Yangi</div>
+    <div class="tab" onclick="switchTab(this,'top')">⭐ Top 10</div>
+    <div class="tab" onclick="switchTab(this,'uzbek')">🇺🇿 O'zbek</div>
+  </div>
+  <div class="sec-header">
+    <h2 class="sec-title">Mashhur <span>kinolar</span></h2>
+    <a class="see-all">Barchasini ko'rish →</a>
+  </div>
+  <div class="movies-row" id="moviesGrid"></div>
+</section>
+
+<!-- FEATURED -->
+<section>
+  <div class="sec-header">
+    <h2 class="sec-title">Tanlangan <span>seriallar</span></h2>
+    <a class="see-all">Barchasini ko'rish →</a>
+  </div>
+  <div class="featured-grid">
+    <div class="featured-card" onclick="openModal('breaking')">
+      <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800" alt="">
+      <div class="featured-card-info">
+        <h3>Breaking Bad</h3>
+        <p>⭐ 9.5 · Drama · Triller · 2008-2013</p>
+      </div>
+    </div>
+    <div class="featured-card" onclick="openModal('got')">
+      <img src="https://images.unsplash.com/photo-1580130775562-0ef92da028de?w=800" alt="">
+      <div class="featured-card-info">
+        <h3>Game of Thrones</h3>
+        <p>⭐ 9.2 · Fantasy · Drama · 2011-2019</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEW RELEASES -->
+<section id="new">
+  <div class="sec-header">
+    <h2 class="sec-title">Yangi <span>qo'shilganlar</span></h2>
+    <a class="see-all">Barchasini ko'rish →</a>
+  </div>
+  <div class="movies-row" id="newGrid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">CineUz</div>
+      <p class="footer-desc">O'zbekistoning eng yaxshi kino platformasi. Minglab kinolarni HD va 4K sifatida tomosha qiling.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navigatsiya</h5>
+      <a href="#">Bosh sahifa</a>
+      <a href="#">Kinolar</a>
+      <a href="#">Seriallar</a>
+      <a href="#">Yangiliklar</a>
+      <a href="#">Top 10</a>
+    </div>
+    <div class="footer-col">
+      <h5>Janrlar</h5>
+      <a href="#">Jangovar</a>
+      <a href="#">Drama</a>
+      <a href="#">Komediya</a>
+      <a href="#">Fantastika</a>
+      <a href="#">Triller</a>
+    </div>
+    <div class="footer-col">
+      <h5>Aloqa</h5>
+      <a href="#">Biz haqimizda</a>
+      <a href="#">Yordam</a>
+      <a href="#">Shartlar</a>
+      <a href="#">Maxfiylik</a>
+      <a href="#">Telegram</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 CineUz. Barcha huquqlar himoyalangan.</p>
+    <p>Faqat demo maqsadida yaratilgan</p>
+  </div>
+</footer>
+
+<!-- PLAYER MODAL -->
+<div class="modal-overlay" id="playerModal" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <div class="player-area">
+      <div class="player-placeholder" id="playerPlaceholder">
+        <div class="big-play" onclick="playVideo()">▶</div>
+        <p>Ko'rish uchun bosing</p>
+      </div>
+      <iframe id="playerFrame" src="" style="display:none" allowfullscreen></iframe>
+    </div>
+    <div class="modal-info">
+      <h2 id="modalTitle">Kino Nomi</h2>
+      <div class="modal-tags" id="modalTags"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✨ <span id="toastMsg"></span></div>
+
+<script>
+const movies = [
+  { id: 'oppenheimer', title: 'Oppenheimer', year: 2023, rating: 8.3, genre: 'drama', quality: '4K', badge: 'YANGI', img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=400', desc: 'Atom bombasini yaratgan olimning dramatik hayoti haqida film.', tags: ['Drama','Tarix','2023','3s 0d'] },
+  { id: 'avatar2', title: 'Avatar: The Way of Water', year: 2022, rating: 7.6, genre: 'sci-fi', quality: '4K', badge: 'HD', img: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=400', desc: 'Sully oilasi Pandorada yangi joyda yashashni o\'rganadi.', tags: ['Fantastika','Macera','2022','3s 12d'] },
+  { id: 'inception', title: 'Inception', year: 2010, rating: 8.8, genre: 'sci-fi', quality: 'HD', badge: null, img: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=400', desc: 'Tush orqali sirlarni o\'g\'irlash ustasi Dom Kobba.', tags: ['Fantastika','Triller','2010','2s 28d'] },
+  { id: 'joker', title: 'Joker', year: 2019, rating: 8.4, genre: 'drama', quality: 'HD', badge: null, img: 'https://images.unsplash.com/photo-1533613220915-609f661a6fe1?w=400', desc: 'Arthur Fleck qanday qilib Jokerga aylanadi.', tags: ['Drama','Jangovar','2019','2s 2d'] },
+  { id: 'parasite', title: 'Parazit', year: 2019, rating: 8.5, genre: 'thriller', quality: 'HD', badge: 'OSCAR', img: 'https://images.unsplash.com/photo-1571847140471-1d7766e825ea?w=400', desc: 'Kambag\'al oila boy oilaning hayotiga kirib boradi.', tags: ['Triller','Drama','2019','2s 12d'] },
+  { id: 'interstellar', title: 'Interstellar', year: 2014, rating: 8.7, genre: 'sci-fi', quality: '4K', badge: null, img: 'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=400', desc: 'Insoniyatni qutqarish uchun yulduzlararo sayohat.', tags: ['Fantastika','Drama','2014','2s 49d'] },
+  { id: 'godfather', title: 'Gnom Ota', year: 1972, rating: 9.2, genre: 'drama', quality: 'HD', badge: 'KLASSIK', img: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400', desc: 'Kuchli mafia oilasining dramatik hikoyasi.', tags: ['Drama','Jangovar','1972','2s 55d'] },
+  { id: 'matrix', title: 'The Matrix', year: 1999, rating: 8.7, genre: 'sci-fi', quality: 'HD', badge: null, img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400', desc: 'Neo haqiqatni kashf qiladi - dunyo simulyatsiyadir.', tags: ['Fantastika','Jangovar','1999','2s 16d'] },
+  { id: 'gladiator', title: 'Gladiator', year: 2000, rating: 8.5, genre: 'action', quality: '4K', badge: null, img: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=400', desc: 'Rim imperatori bo\'lishni orzu qilgan general haqida.', tags: ['Jangovar','Drama','2000','2s 35d'] },
+  { id: 'leon', title: 'Leon: The Professional', year: 1994, rating: 8.5, genre: 'action', quality: 'HD', badge: 'KLASSIK', img: 'https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=400', desc: 'Yolg\'iz qotil va yosh qizning g\'ayrioddiy do\'stligi.', tags: ['Jangovar','Drama','1994','1s 50d'] },
+];
+
+const newMovies = [
+  { id: 'dune2', title: 'Dune: Part Two', year: 2024, rating: 8.5, genre: 'sci-fi', quality: '4K', badge: 'YANGI', img: 'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?w=400', desc: 'Paul Atreides buyuk urushga tayyorlanadi.', tags: ['Fantastika','Macera','2024','2s 46d'] },
+  { id: 'godzilla', title: 'Godzilla x Kong', year: 2024, rating: 6.5, genre: 'action', quality: '4K', badge: 'YANGI', img: 'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=400', desc: 'Ikki titanik maxluq yangi dushmanga qarshi birlashadi.', tags: ['Jangovar','Fantastika','2024','1s 55d'] },
+  { id: 'civil', title: 'Civil War', year: 2024, rating: 7.2, genre: 'thriller', quality: 'HD', badge: 'YANGI', img: 'https://images.unsplash.com/photo-1508616185939-efe767ce1e52?w=400', desc: 'Amerika fuqarolar urushi boshlanganda jurnalistlar safar qiladi.', tags: ['Triller','Drama','2024','1s 49d'] },
+  { id: 'kingdom', title: 'Kingdom of the Planet', year: 2024, rating: 6.8, genre: 'sci-fi', quality: '4K', badge: 'YANGI', img: 'https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=400', desc: 'Maymunlar sivilizatsiyasida yangi davr boshlanadi.', tags: ['Fantastika','Macera','2024','2s 25d'] },
+  { id: 'challengers', title: 'Challengers', year: 2024, rating: 7.4, genre: 'drama', quality: 'HD', badge: 'YANGI', img: 'https://images.unsplash.com/photo-1554232456-8727aae0cfa4?w=400', desc: 'Uchburchak sevgi va tennis o\'yinidagi drama.', tags: ['Drama','Sevgi','2024','2s 11d'] },
+];
+
+function renderMovies(container, list) {
+  document.getElementById(container).innerHTML = list.map(m => `
+    <div class="movie-card" onclick="openModal('${m.id}')">
+      <div class="movie-thumb">
+        <img src="${m.img}" alt="${m.title}" loading="lazy">
+        <div class="movie-overlay">
+          <div style="width:100%;display:flex;justify-content:center;">
+            <div class="play-btn-sm">▶</div>
+          </div>
+        </div>
+        ${m.badge ? `<div class="movie-badge ${m.badge === 'HD' || m.badge === '4K' ? 'hd' : ''}">${m.badge}</div>` : ''}
+        <div class="quality-badge">${m.quality}</div>
+      </div>
+      <div class="movie-info">
+        <h4>${m.title}</h4>
+        <div class="movie-meta-sm">
+          <span>${m.year}</span>
+          <span class="rating-sm">★ ${m.rating}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderMovies('moviesGrid', movies);
+renderMovies('newGrid', newMovies);
+
+const allMovies = [...movies, ...newMovies];
+const modalData = {};
+[...allMovies,
+  {id:'dune',title:'Dune: Part Two',tags:['Fantastika','Macera','2024','2s 46d'],desc:'Paul Atreides buyuk urushga tayyorlanadi. Chani bilan birga Fremenlar qabilasini boshlab, dunyoni o\'zgartiruvchi urushga kirishadi.'},
+  {id:'breaking',title:'Breaking Bad',tags:['Drama','Triller','2008','5 Mavsum'],desc:'Kimyo o\'qituvchisi Uolter Uayt o\'lim kasalidan keyin narkobiznesga kirishadi.'},
+  {id:'got',title:'Game of Thrones',tags:['Fantasy','Drama','2011','8 Mavsum'],desc:'Yetti qirollik taxti uchun oilalar o\'rtasida qon to\'kiladi.'},
+].forEach(m => modalData[m.id] = m);
+
+function openModal(id) {
+  const data = modalData[id] || allMovies.find(m => m.id === id) || {title:id, tags:[], desc:'Ma\'lumot yo\'q'};
+  document.getElementById('modalTitle').textContent = data.title;
+  document.getElementById('modalTags').innerHTML = (data.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('modalDesc').textContent = data.desc || '';
+  document.getElementById('playerFrame').style.display = 'none';
+  document.getElementById('playerPlaceholder').style.display = 'flex';
+  document.getElementById('playerFrame').src = '';
+  document.getElementById('playerModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function playVideo() {
+  showToast('Video server bilan bog\'lanilmoqda...');
+  document.getElementById('playerPlaceholder').innerHTML = `<div style="color:var(--muted);text-align:center;"><div style="font-size:40px;margin-bottom:10px;">🎬</div><p>Demo rejim - haqiqiy server ulang</p></div>`;
+}
+function closeModal(e) { if(e.target.id==='playerModal') closeModalBtn(); }
+function closeModalBtn() {
+  document.getElementById('playerModal').classList.remove('open');
+  document.getElementById('playerFrame').src = '';
+  document.body.style.overflow = '';
+}
+
+function handleSearch(val) {
+  const results = document.getElementById('searchResults');
+  if(val.length < 2) { results.classList.remove('show'); return; }
+  const found = allMovies.filter(m => m.title.toLowerCase().includes(val.toLowerCase()));
+  results.innerHTML = found.slice(0,5).map(m => `
+    <div class="result-item" onclick="openModal('${m.id}')">
+      <img class="result-thumb" src="${m.img}" alt="${m.title}">
+      <div class="result-info"><h5>${m.title}</h5><span>⭐ ${m.rating} · ${m.year}</span></div>
+    </div>
+  `).join('') || '<div style="padding:10px;color:var(--muted);font-size:13px;">Hech narsa topilmadi</div>';
+  results.classList.add('show');
+}
+function showResults() { if(document.getElementById('searchInput').value.length >= 2) document.getElementById('searchResults').classList.add('show'); }
+function hideResults() { document.getElementById('searchResults').classList.remove('show'); }
+
+function filterCat(el, cat) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = cat === 'all' ? movies : movies.filter(m => m.genre === cat);
+  renderMovies('moviesGrid', filtered.length ? filtered : movies);
+  showToast(cat === 'all' ? 'Barcha kinolar' : el.textContent.trim() + ' janri');
+}
+function switchTab(el, tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function switchHero(i) {
+  document.querySelectorAll('.indicator').forEach((ind,idx) => ind.classList.toggle('active', idx===i));
+}
+let heroIndex = 0;
+setInterval(() => { heroIndex = (heroIndex+1)%3; switchHero(heroIndex); }, 4000);
+</script>
+</body>
+</html>
